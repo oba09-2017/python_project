@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #ff5679;
+        }
+        h1 {
+            color: #ff0000;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            color:aquamarine
+        }
+        input, select {
+            width: 300px;
+            padding: 5px;
+            margin-top: 5px;
+            color: #987f65;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+          }
+    
+    </style>      
+</head>
+<body>
+    <h1>Edit Book 📚</h1>
+  <p>Enter the details of the book you want to edit.</p>
+
+  <form method="POST" action="/books/{{ book.id }}/edit">
+    <label for="title">Book Title:</label>
+    <input type="text" id="title" value="{{ book.title }}" name="title" required>
+    <br><br>
+
+    <label for="year">Publication Year:</label>
+    <input type="number" id="year" value="{{ book.year }}" name="year">
+    <br><br>
+
+    <label for="author_id">Author:
+        
+    </label>
+    <select id="author_id" name="author_id" required>
+      <option value="">Select an author</option>
+       {% for author in authors %} 
+      <option value="{{ author.id }}" {% if author.id == book.author_id %} selected {% endif %}>{{ author.name }}</option>
+      {% endfor %}
+    </select>
+    <br /><br />
+
+    <button type="submit">Update Book</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: burlywood;
+            margin: 20px;
+        }
+        h1 {
+            color: #ff0000;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            color: khaki;
+          }
+        input, select {
+            width: 300px;
+            padding: 5px;
+            color: turquoise;
+            margin-top: 5px;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #34a6dbd5;
+            color: rgb(144, 16, 16);
+            border: none;
+            cursor: pointer;
+          }
+    
+    </style>  
+
+</head>
+<body>
+    <h1>Welcome to the Library App</h1>
+    <p>Welcome to our digital library!</p>
+    <p>Discover a world of knowledge and imagination.</p>
+    <h2>Explore Our Library</h2>
+    <p>Find your next reading adventure.</p>
+
+    <a href="/books">View All Books</a>
+    <br><br>
+    <a href="/books/add">Add a New Book</a>
+    <br><br>
+    <a href="/authors">All Authors</a>
+    <br><br>
+    <a href="/authors/add">Add Authors</a>
+</body>
+</html>

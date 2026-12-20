@@ -1,0 +1,65 @@
+[
+    {
+        "id": 2,
+        "title": "1984",
+        "author": "George Orwell",
+        "publicationYear": 1949,
+        "genres": [
+            "Dystopian",
+            "Political Fiction",
+            "Science Fiction"
+        ],
+        "isAvailable": false,
+        "rating": 4.7
+    },
+    {
+        "id": 3,
+        "title": "The Hobbit",
+        "author": "J.R.R. Tolkien",
+        "publicationYear": 1937,
+        "genres": [
+            "Fantasy",
+            "Adventure"
+        ],
+        "isAvailable": true,
+        "rating": 4.8
+    },
+    {
+        "id": 4,
+        "title": "To Kill a Mockingbird",
+        "author": "Harper Lee",
+        "publicationYear": 1960,
+        "genres": [
+            "Classic",
+            "Historical Fiction"
+        ],
+        "isAvailable": true,
+        "rating": 4.8
+    },
+    {
+        "id": 5,
+        "title": "Daisy ant the trouble with Piggy bank",
+        "author": "Kes Gray",
+        "publicationYear": 2017,
+        "genres": [
+            "Exicting",
+            "Fun",
+            "Fiction"
+        ],
+        "isAvailable": true,
+        "rating": 7.8
+    },
+    {
+        "id": 6,
+        "title": "Question Young People Ask Answers That Work",
+        "author": "WATCHTOWER BIBLE",
+        "publicationYear": 1989,
+        "genres": [
+            "Bible",
+            "People's choices",
+            "Non-Fiction"
+        ],
+        "isAvailable": true,
+        "rating": 10.0
+    }
+]

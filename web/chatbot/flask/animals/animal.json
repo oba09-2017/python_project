@@ -1,0 +1,167 @@
+[
+    {
+        "id": 1,
+        "name": "Lion",
+        "species": "Panthera leo",
+        "habitat": "Savanna",
+        "continent": "Africa",
+        "diet": "Carnivore",
+        "speed_kmh": 80,
+        "lifespan": 15,
+        "endangered": false
+    },
+    {
+        "id": 2,
+        "name": "Elephant",
+        "species": "Loxodonta africana",
+        "habitat": "Grassland",
+        "continent": "Africa",
+        "diet": "Herbivore",
+        "speed_kmh": 40,
+        "lifespan": 70,
+        "endangered": false
+    },
+    {
+        "id": 3,
+        "name": "Tiger",
+        "species": "Panthera tigris",
+        "habitat": "Forest",
+        "continent": "Asia",
+        "diet": "Carnivore",
+        "speed_kmh": 65,
+        "lifespan": 15,
+        "endangered": true
+    },
+    {
+        "id": 4,
+        "name": "Giant Panda",
+        "species": "Ailuropoda melanoleuca",
+        "habitat": "Forest",
+        "continent": "Asia",
+        "diet": "Herbivore",
+        "speed_kmh": 32,
+        "lifespan": 20,
+        "endangered": true
+    },
+    {
+        "id": 5,
+        "name": "Cheetah",
+        "species": "Acinonyx jubatus",
+        "habitat": "Savanna",
+        "continent": "Africa",
+        "diet": "Carnivore",
+        "speed_kmh": 120,
+        "lifespan": 12,
+        "endangered": true
+    },
+    {
+        "id": 6,
+        "name": "Polar Bear",
+        "species": "Ursus maritimus",
+        "habitat": "Arctic",
+        "continent": "Arctic",
+        "diet": "Carnivore",
+        "speed_kmh": 40,
+        "lifespan": 25,
+        "endangered": true
+    },
+    {
+        "id": 8,
+        "name": "Kangaroo",
+        "species": "Macropus rufus",
+        "habitat": "Grassland",
+        "continent": "Australia",
+        "diet": "Herbivore",
+        "speed_kmh": 70,
+        "lifespan": 23,
+        "endangered": false
+    },
+    {
+        "id": 9,
+        "name": "Dolphin",
+        "species": "Tursiops truncatus",
+        "habitat": "Ocean",
+        "continent": "Global",
+        "diet": "Carnivore",
+        "speed_kmh": 60,
+        "lifespan": 40,
+        "endangered": false
+    },
+    {
+        "id": 10,
+        "name": "Snow Leopard",
+        "species": "Panthera uncia",
+        "habitat": "Mountain",
+        "continent": "Asia",
+        "diet": "Carnivore",
+        "speed_kmh": 64,
+        "lifespan": 18,
+        "endangered": true
+    },
+    {
+        "id": 11,
+        "name": "Giraffe",
+        "species": "Giraffa camelopardalis",
+        "habitat": "Savanna",
+        "continent": "Africa",
+        "diet": "Herbivore",
+        "speed_kmh": 60,
+        "lifespan": 25,
+        "endangered": false
+    },
+    {
+        "id": 12,
+        "name": "Axolotl",
+        "species": "Ambystoma meyerense",
+        "habitat": "Freshwater Lakes",
+        "continent": "North America",
+        "diet": "Carnivore",
+        "speed_kmh": 15,
+        "lifespan": 15,
+        "endangered": true
+    },
+    {
+        "id": 13,
+        "name": "Koala",
+        "species": "Phascolarctos cinereus",
+        "habitat": "Forest",
+        "continent": "Australia",
+        "diet": "Herbivore",
+        "speed_kmh": 10,
+        "lifespan": 18,
+        "endangered": true
+    },
+    {
+        "id": 14,
+        "name": "Penguin",
+        "species": "Aptenodytes forsteri",
+        "habitat": "Arctic",
+        "continent": "Antarctica",
+        "diet": "Carnivore",
+        "speed_kmh": 35,
+        "lifespan": 20,
+        "endangered": false
+    },
+    {
+        "id": 15,
+        "name": "Zebra",
+        "species": "Equus quagga",
+        "habitat": "Savanna",
+        "continent": "Africa",
+        "diet": "Herbivore",
+        "speed_kmh": 65,
+        "lifespan": 25,
+        "endangered": false
+    },
+    {
+        "id": 16,
+        "name": "Oba",
+        "species": "Yoruba",
+        "habitat": "land",
+        "continent": "Africa",
+        "diet": "Omnivore",
+        "speed_kmh": 38,
+        "lifespan": 121,
+        "endangered": false
+    }
+]

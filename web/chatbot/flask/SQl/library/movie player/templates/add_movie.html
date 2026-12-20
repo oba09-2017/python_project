@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Movie</title>
+    <link href="/static/styles/add_movie.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+                <h2 class="card-title mb-4">😎😎 Add New Movie</h2>
+                
+                <button type="button" class="back-button" onclick="window.location.href='/'">Back to Home</button>
+                <!-- Make sure you have a corresponding POST route in your Flask app to handle this form -->
+    <form action="/movies" method="POST">
+        <div class="input-item">
+            <label for="title" class="form-label">Movie Title</label>
+            <input type="text" class="form-control" id="title" name="title" required>
+        </div>
+        
+        <div class="input-item">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+        </div>
+
+            <div class="input-item">                       
+                <label for="year" class="form-label">Year</label>
+                <input type="number" class="form-control" id="year" name="year" min="1888">
+            </div>
+            <div class="input-item">
+                <label for="duration" class="form-label">Duration</label>
+                <input type="text" class="form-control" id="duration" name="duration" placeholder="2h 14m">
+            </div>
+
+        
+            <div class="input-item">
+                <label for="rating" class="form-label">Rating</label>
+                <input type="number" class="form-control" id="rating" name="rating" min="0" max="10" step="0.1">
+            </div>
+            <div class="input-item">
+                <label for="genre" class="form-label">Genre</label>
+                <input type="text" class="form-control" id="genre" name="genre">
+            </div>
+       
+        
+            <div class="input-item">
+                <label for="director" class="form-label">Director</label>
+                <input type="text" class="form-control" id="director" name="director">
+            </div>
+
+            <div class="input-item">
+                <label for="starring" class="form-label">Starring</label>
+                <input type="text" class="form-control" id="starring" name="starring">
+            </div>
+
+            <div class="input-item">
+                <label for="image_path" class="form-label">Poster image URL or path</label>
+                <input type="text" class="form-control" id="image_path" name="image_path">
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <button>
+                    <a href="/movies/watchlist" class="btn btn-secondary">Cancel</a>
+                </button>
+                <button type="submit" class="btn btn-primary">Save Movie</button>
+            </div>
+        </form>
+
+</body>
+</html>

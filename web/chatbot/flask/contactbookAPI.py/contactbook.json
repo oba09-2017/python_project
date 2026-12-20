@@ -1,0 +1,32 @@
+[
+    {
+        "id": 1,
+        "name": "Jennifer Lawrence",
+        "gender": "Female",
+        "phone": "+12345678"
+    },
+    {
+        "id": 2,
+        "name": "Dwayne Johnson",
+        "gender": "Male",
+        "phone": "+23456789"
+    },
+    {
+        "id": 3,
+        "name": "Cristiano Ronaldo",
+        "gender": "Male",
+        "phone": "+34567890"
+    },
+    {
+        "id": 4,
+        "name": "Oba",
+        "gender": "Male",
+        "phone": "+3456789012"
+    },
+    {
+        "id": 5,
+        "name": "Mom",
+        "gender": "Female",
+        "phone": "+012345678"
+    }
+]

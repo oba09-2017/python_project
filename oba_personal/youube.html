@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Brython Clone</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        yt: {
+                            base: '#0f0f0f',
+                            surface: '#1f1f1f',
+                            hover: '#272727',
+                            border: '#383838',
+                            red: '#ff0000',
+                            text: '#f1f1f1',
+                            muted: '#aaaaaa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome for YouTube Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Brython Core and Standard Library CDN -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/brython@3/brython.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/brython@3/brython_stdlib.js"></script>
+    
+    <style>
+        /* Custom scrollbar for modern sleek look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0f0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #383838;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555555;
+        }
+    </style>
+</head>
+<body class="bg-yt-base text-yt-text font-sans antialiased min-h-screen flex flex-col" onload="brython()">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-yt-base border-b border-yt-border px-4 py-2.5 flex items-center justify-between">
+        <!-- Left Section: Logo & Menu -->
+        <div class="flex items-center space-x-4">
+            <button id="menu-btn" class="p-2 hover:bg-yt-hover rounded-full text-xl text-yt-text transition">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div id="logo-btn" class="flex items-center space-x-1 cursor-pointer select-none">
+                <i class="fa-brands fa-youtube text-yt-red text-2xl"></i>
+                <span class="font-bold text-xl tracking-tighter">YouTube <span class="text-xs font-semibold px-1 py-0.5 bg-yt-surface text-yt-muted rounded border border-yt-border ml-1">Brython Pro</span></span>
+            </div>
+        </div>
+
+        <!-- Center Section: Search Bar -->
+        <div class="flex items-center flex-1 max-w-2xl mx-4">
+            <div class="flex w-full">
+                <input id="search-input" type="text" placeholder="Search videos..." 
+                    class="w-full bg-[#121212] border border-yt-border rounded-l-full px-4 py-2 text-yt-text focus:outline-none focus:border-blue-500 placeholder-yt-muted">
+                <button id="search-btn" class="bg-yt-surface border border-l-0 border-yt-border hover:bg-yt-hover px-6 py-2 rounded-r-full text-yt-text transition">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+            <button id="mic-btn" class="ml-3 p-2.5 bg-yt-surface hover:bg-yt-hover rounded-full text-yt-text transition hidden sm:flex items-center justify-center">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+        </div>
+
+        <!-- Right Section: Actions & Profile -->
+        <div class="flex items-center space-x-3">
+            <button id="theme-toggle-btn" class="p-2.5 hover:bg-yt-hover rounded-full text-yt-text transition" title="Toggle Theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <button id="upload-btn" class="p-2.5 hover:bg-yt-hover rounded-full text-yt-text transition hidden sm:block" title="Create">
+                <i class="fa-solid fa-video"></i>
+            </button>
+            <button class="p-2.5 hover:bg-yt-hover rounded-full text-yt-text transition hidden sm:block" title="Notifications">
+                <i class="fa-solid fa-bell"></i>
+            </button>
+            <div class="w-8 h-8 rounded-full bg-red-600 text-white font-bold flex items-center justify-center cursor-pointer select-none ring-1 ring-yt-border">
+                Py
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <div class="flex flex-1 overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="w-16 md:w-56 bg-yt-base flex-shrink-0 p-2 border-r border-yt-border flex flex-col space-y-1 select-none">
+            <button id="nav-home" class="nav-btn flex items-center space-x-4 px-3 py-2.5 rounded-lg bg-yt-hover text-yt-text w-full text-left font-medium">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="hidden md:inline text-sm">Home</span>
+            </button>
+            <button id="nav-shorts" class="nav-btn flex items-center space-x-4 px-3 py-2.5 rounded-lg hover:bg-yt-hover text-yt-text w-full text-left transition">
+                <i class="fa-solid fa-bolt text-lg"></i>
+                <span class="hidden md:inline text-sm">Shorts</span>
+            </button>
+            <button id="nav-subs" class="nav-btn flex items-center space-x-4 px-3 py-2.5 rounded-lg hover:bg-yt-hover text-yt-text w-full text-left transition">
+                <i class="fa-solid fa-layer-group text-lg"></i>
+                <span class="hidden md:inline text-sm">Subscriptions</span>
+            </button>
+            <hr class="border-yt-border my-2">
+            <button id="nav-trending" class="nav-btn flex items-center space-x-4 px-3 py-2.5 rounded-lg hover:bg-yt-hover text-yt-text w-full text-left transition">
+                <i class="fa-solid fa-fire text-lg"></i>
+                <span class="hidden md:inline text-sm">Trending</span>
+            </button>
+            <button id="nav-history" class="nav-btn flex items-center space-x-4 px-3 py-2.5 rounded-lg hover:bg-yt-hover text-yt-text w-full text-left transition">
+                <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+                <span class="hidden md:inline text-sm">History</span>
+            </button>
+            <button id="nav-liked" class="nav-btn flex items-center space-x-4 px-3 py-2.5 rounded-lg hover:bg-yt-hover text-yt-text w-full text-left transition">
+                <i class="fa-solid fa-thumbs-up text-lg"></i>
+                <span class="hidden md:inline text-sm">Liked videos</span>
+            </button>
+        </aside>
+
+        <!-- Main Dynamic View Container -->
+        <main id="main-content" class="flex-1 overflow-y-auto p-4 md:p-6 bg-yt-base">
+            <!-- Rendered dynamically by Brython Python Code -->
+        </main>
+    </div>
+
+    <!-- Brython Python Logic -->
+    <script type="text/python">
+from browser import document, html, bind, window, alert
+
+# Comprehensive Video Mock Database with Direct HTML5 Video MP4 sources
+VIDEOS = [
+    {
+        "id": "1",
+        "title": "Big Buck Bunny 4K Official Trailer - Open Source Animation",
+        "channel": "Blender Animation Studio",
+        "subscribers": "1.4M",
+        "is_subscribed": False,
+        "views": "2,410,890 views",
+        "time": "3 days ago",
+        "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        "thumbnail": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80",
+        "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80",
+        "category": "Animation",
+        "description": "Big Buck Bunny tells the story of a giant rabbit with a heart bigger than himself. When one sunny day three rodents rudely harass him, something snaps; Big Buck decides to take revenge!",
+        "likes": 48200,
+        "dislikes": 120,
+        "is_liked": False,
+        "is_disliked": False,
+        "comments": [
+            {"id": 1, "user": "PythonGamer", "avatar": "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80", "text": "This video rendered completely fine inside the custom Brython player!", "likes": 42, "time": "1 day ago"},
+            {"id": 2, "user": "DevSara", "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80", "text": "Super crisp playback!", "likes": 15, "time": "5 hours ago"}
+        ]
+    },
+    {
+        "id": "2",
+        "title": "Elephant Dream - Open Movie Project in Python & WebGL",
+        "channel": "Open Source Cinema",
+        "subscribers": "820K",
+        "is_subscribed": True,
+        "views": "854,200 views",
+        "time": "1 week ago",
+        "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        "thumbnail": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",
+        "avatar": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=100&q=80",
+        "category": "Web Development",
+        "description": "The story of two friends, Proog and Emo, who explore a giant machine system in surreal space.",
+        "likes": 32100,
+        "dislikes": 90,
+        "is_liked": False,
+        "is_disliked": False,
+        "comments": []
+    },
+    {
+        "id": "3",
+        "title": "For Bigger Blazes - Extreme Nature & Fire Simulation",
+        "channel": "Tech & VFX Lab",
+        "subscribers": "2.1M",
+        "is_subscribed": False,
+        "views": "1,120,500 views",
+        "time": "2 weeks ago",
+        "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80",
+        "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80",
+        "category": "Python",
+        "description": "High frame-rate simulation showcase of particle physics, fluids, and combustion algorithms.",
+        "likes": 94000,
+        "dislikes": 400,
+        "is_liked": False,
+        "is_disliked": False,
+        "comments": []
+    },
+    {
+        "id": "4",
+        "title": "Tears of Steel - Sci-Fi VFX Short Showcase",
+        "channel": "Mango Open Movie",
+        "subscribers": "540K",
+        "is_subscribed": False,
+        "views": "645,120 views",
+        "time": "1 month ago",
+        "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+        "thumbnail": "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=600&q=80",
+        "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80",
+        "category": "AI & ML",
+        "description": "Exploration of dystopian Amsterdam with robotics, dynamic tracking, and post-processing pipelines.",
+        "likes": 51200,
+        "dislikes": 310,
+        "is_liked": False,
+        "is_disliked": False,
+        "comments": []
+    }
+]
+
+SHORTS = [
+    {
+        "title": "Quick Python Tip: List Comprehensions! 🐍",
+        "channel": "PyTips",
+        "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        "likes": "124K",
+        "comments": "1.2K"
+    },
+    {
+        "title": "Tailwind CSS in 30 Seconds ⚡",
+        "channel": "FrontendFast",
+        "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+        "likes": "89K",
+        "comments": "840"
+    }
+]
+
+# State Variables
+active_category = "All"
+current_view = "home"  # 'home', 'watch', 'shorts', 'subscriptions', 'history', 'liked'
+history_ids = []
+
+def set_active_nav(nav_id):
+    """Highlights active tab in the sidebar."""
+    for btn in document.select(".nav-btn"):
+        btn.classList.remove("bg-yt-hover")
+    if document.has_key(nav_id):
+        document[nav_id].classList.add("bg-yt-hover")
+
+def render_home_view(filtered_videos=None):
+    """Renders the standard home layout video card grid."""
+    global current_view
+    current_view = "home"
+    set_active_nav("nav-home")
+    
+    videos_to_show = filtered_videos if filtered_videos is not None else VIDEOS
+    main = document["main-content"]
+    main.clear()
+
+    # Category Filter Pills
+    categories = ["All", "Python", "Web Development", "Animation", "AI & ML", "Live", "Gaming"]
+    cat_bar = html.DIV(Class="flex space-x-3 mb-6 overflow-x-auto pb-2 scrollbar-none")
+    
+    for cat in categories:
+        is_active = (cat == active_category)
+        btn_class = "bg-yt-text text-yt-base font-medium px-4 py-1.5 rounded-lg text-sm flex-shrink-0 cursor-pointer" if is_active else "bg-yt-surface hover:bg-yt-hover text-yt-text font-medium px-4 py-1.5 rounded-lg text-sm flex-shrink-0 cursor-pointer transition border border-yt-border"
+        pill = html.BUTTON(cat, Class=btn_class)
+        
+        def filter_cat(evt, category=cat):
+            global active_category
+            active_category = category
+            if category == "All":
+                render_home_view()
+            else:
+                filtered = [v for v in VIDEOS if v["category"] == category]
+                render_home_view(filtered)
+                
+        pill.bind("click", filter_cat)
+        cat_bar <= pill
+        
+    main <= cat_bar
+
+    # Empty Search Results Message
+    if not videos_to_show:
+        main <= html.DIV(
+            html.DIV([
+                html.I(Class="fa-solid fa-film text-5xl text-yt-muted mb-4"),
+                html.P("No videos match your filter or search query.", Class="text-lg text-yt-muted font-medium")
+            ], Class="text-center py-20"),
+            Class="w-full"
+        )
+        return
+
+    # Video Cards Grid
+    grid = html.DIV(Class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5")
+    
+    for vid in videos_to_show:
+        card = html.DIV(Class="cursor-pointer flex flex-col space-y-3 group")
+        
+        # Thumbnail Box
+        thumb_box = html.DIV(Class="relative aspect-video rounded-xl overflow-hidden bg-yt-surface shadow-md")
+        thumb_box <= html.IMG(src=vid["thumbnail"], Class="w-full h-full object-cover group-hover:scale-105 transition duration-200")
+        thumb_box <= html.SPAN("10:00", Class="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-1.5 py-0.5 rounded font-mono")
+        card <= thumb_box
+        
+        # Details Box
+        details = html.DIV(Class="flex space-x-3")
+        details <= html.IMG(src=vid["avatar"], Class="w-9 h-9 rounded-full object-cover flex-shrink-0 mt-0.5")
+        
+        info = html.DIV(Class="flex flex-col flex-1 min-w-0")
+        info <= html.H3(vid["title"], Class="font-semibold text-sm line-clamp-2 leading-snug group-hover:text-blue-400 transition")
+        info <= html.P(vid["channel"], Class="text-xs text-yt-muted mt-1 hover:text-yt-text transition")
+        info <= html.P(f"{vid['views']} • {vid['time']}", Class="text-xs text-yt-muted")
+        
+        details <= info
+        card <= details
+        
+        # Bind Click to Open Video
+        card.bind("click", lambda evt, v=vid: open_video_view(v))
+        grid <= card
+
+    main <= grid
+
+def open_video_view(vid):
+    """Renders watch view with full HTML5 Video element player and features."""
+    global current_view
+    current_view = "watch"
+    
+    if vid["id"] not in history_ids:
+        history_ids.append(vid["id"])
+
+    main = document["main-content"]
+    main.clear()
+
+    wrapper = html.DIV(Class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto")
+    
+    # Left / Main Content Column
+    primary = html.DIV(Class="flex-1 min-w-0")
+    
+    # Native HTML5 Player
+    player_container = html.DIV(Class="relative aspect-video rounded-2xl overflow-hidden bg-black shadow-2xl border border-yt-border")
+    video_elem = html.VIDEO(
+        src=vid["video_url"], 
+        controls=True, 
+        autoplay=True, 
+        Class="w-full h-full object-contain"
+    )
+    player_container <= video_elem
+    primary <= player_container
+    
+    # Title
+    primary <= html.H1(vid["title"], Class="text-xl font-bold mt-4 mb-3 leading-snug")
+    
+    # Action Bar / Channel Info
+    action_bar = html.DIV(Class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-yt-border")
+    
+    # Channel Info + Subscribe
+    channel_info = html.DIV(Class="flex items-center space-x-3")
+    channel_info <= html.IMG(src=vid["avatar"], Class="w-10 h-10 rounded-full object-cover")
+    chan_text = html.DIV()
+    chan_text <= html.H4(vid["channel"], Class="font-bold text-sm")
+    chan_text <= html.P(f"{vid['subscribers']} subscribers", Class="text-xs text-yt-muted")
+    channel_info <= chan_text
+    
+    sub_bg = "bg-yt-surface text-yt-text hover:bg-yt-hover" if vid["is_subscribed"] else "bg-yt-text text-yt-base hover:bg-gray-200"
+    sub_text = "Subscribed" if vid["is_subscribed"] else "Subscribe"
+    sub_btn = html.BUTTON(sub_text, Class=f"{sub_bg} font-semibold text-sm px-4 py-2 rounded-full ml-3 transition cursor-pointer border border-yt-border")
+    
+    def toggle_sub(e):
+        vid["is_subscribed"] = not vid["is_subscribed"]
+        open_video_view(vid)
+        
+    sub_btn.bind("click", toggle_sub)
+    channel_info <= sub_btn
+    action_bar <= channel_info
+    
+    # Likes / Dislikes / Share Buttons
+    btn_group = html.DIV(Class="flex items-center space-x-2")
+    
+    # Like/Dislike Combined Pill
+    like_pill = html.DIV(Class="flex items-center bg-yt-surface border border-yt-border rounded-full overflow-hidden")
+    
+    like_cls = "text-blue-400" if vid["is_liked"] else ""
+    like_btn = html.BUTTON(Class=f"flex items-center space-x-2 hover:bg-yt-hover px-4 py-2 transition cursor-pointer {like_cls}")
+    like_btn <= html.I(Class="fa-solid fa-thumbs-up text-sm")
+    like_btn <= html.SPAN(f"{vid['likes'] + (1 if vid['is_liked'] else 0):,}", Class="text-xs font-semibold")
+    
+    def on_like(e):
+        if vid["is_liked"]:
+            vid["is_liked"] = False
+        else:
+            vid["is_liked"] = True
+            vid["is_disliked"] = False
+        open_video_view(vid)
+        
+    like_btn.bind("click", on_like)
+    like_pill <= like_btn
+    
+    like_pill <= html.DIV(Class="w-[1px] h-5 bg-yt-border")
+    
+    dislike_cls = "text-red-400" if vid["is_disliked"] else ""
+    dislike_btn = html.BUTTON(Class=f"flex items-center hover:bg-yt-hover px-3 py-2 transition cursor-pointer {dislike_cls}")
+    dislike_btn <= html.I(Class="fa-solid fa-thumbs-down text-sm")
+    
+    def on_dislike(e):
+        if vid["is_disliked"]:
+            vid["is_disliked"] = False
+        else:
+            vid["is_disliked"] = True
+            vid["is_liked"] = False
+        open_video_view(vid)
+        
+    dislike_btn.bind("click", on_dislike)
+    like_pill <= dislike_btn
+    
+    btn_group <= like_pill
+    
+    # Share Button
+    share_btn = html.BUTTON(Class="flex items-center space-x-2 bg-yt-surface hover:bg-yt-hover px-4 py-2 rounded-full border border-yt-border transition cursor-pointer")
+    share_btn <= html.I(Class="fa-solid fa-share text-sm")
+    share_btn <= html.SPAN("Share", Class="text-xs font-semibold")
+    
+    def share_action(e):
+        window.alert(f"Video URL copied to clipboard: {vid['title']}")
+        
+    share_btn.bind("click", share_action)
+    btn_group <= share_btn
+    
+    action_bar <= btn_group
+    primary <= action_bar
+    
+    # Description Box
+    desc_box = html.DIV(Class="bg-yt-surface p-4 rounded-xl mt-4 border border-yt-border text-sm space-y-2")
+    desc_box <= html.DIV(f"{vid['views']} • {vid['time']} • Category: {vid['category']}", Class="font-semibold text-yt-text")
+    desc_box <= html.P(vid["description"], Class="text-yt-text/90 leading-relaxed whitespace-pre-line")
+    primary <= desc_box
+    
+    # Comments Section
+    comments_sec = html.DIV(Class="mt-6 space-y-4")
+    comments_sec <= html.H3(f"{len(vid['comments'])} Comments", Class="text-lg font-bold")
+    
+    # New Comment Form
+    c_form = html.DIV(Class="flex space-x-3 items-start my-4")
+    c_form <= html.DIV("Py", Class="w-9 h-9 rounded-full bg-red-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-sm")
+    
+    c_wrapper = html.DIV(Class="flex-1 flex flex-col space-y-2")
+    c_input = html.INPUT(type="text", placeholder="Add a comment...", Class="w-full bg-transparent border-b border-yt-border focus:border-yt-text text-sm py-1 focus:outline-none transition")
+    
+    c_btn_row = html.DIV(Class="flex justify-end space-x-2")
+    c_submit = html.BUTTON("Comment", Class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-full transition cursor-pointer")
+    
+    def add_comment(e):
+        val = c_input.value.strip()
+        if val:
+            vid["comments"].insert(0, {
+                "id": len(vid["comments"]) + 1,
+                "user": "You (Python Developer)",
+                "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80",
+                "text": val,
+                "likes": 0,
+                "time": "Just now"
+            })
+            open_video_view(vid)
+            
+    c_submit.bind("click", add_comment)
+    c_btn_row <= c_submit
+    c_wrapper <= c_input
+    c_wrapper <= c_btn_row
+    c_form <= c_wrapper
+    comments_sec <= c_form
+    
+    # Comment List Render
+    for comm in vid["comments"]:
+        c_item = html.DIV(Class="flex space-x-3 text-sm border-b border-yt-border/40 pb-3")
+        c_item <= html.IMG(src=comm["avatar"], Class="w-8 h-8 rounded-full object-cover flex-shrink-0")
+        
+        c_body = html.DIV(Class="space-y-1 flex-1")
+        c_head = html.DIV(Class="flex items-center space-x-2")
+        c_head <= html.SPAN(comm["user"], Class="font-bold text-xs")
+        c_head <= html.SPAN(comm["time"], Class="text-xs text-yt-muted")
+        
+        c_body <= c_head
+        c_body <= html.P(comm["text"], Class="text-sm text-yt-text/90")
+        
+        c_actions = html.DIV(Class="flex items-center space-x-3 text-xs text-yt-muted mt-1")
+        up_btn = html.BUTTON(Class="hover:text-yt-text flex items-center space-x-1 cursor-pointer")
+        up_btn <= html.I(Class="fa-regular fa-thumbs-up")
+        up_btn <= html.SPAN(str(comm["likes"]))
+        
+        def like_comm(e, c=comm):
+            c["likes"] += 1
+            open_video_view(vid)
+            
+        up_btn.bind("click", like_comm)
+        c_actions <= up_btn
+        c_body <= c_actions
+        
+        c_item <= c_body
+        comments_sec <= c_item
+        
+    primary <= comments_sec
+    
+    # Right Column - Related Videos
+    secondary = html.DIV(Class="w-full lg:w-80 flex-shrink-0 space-y-3")
+    secondary <= html.H3("Up Next", Class="font-bold text-sm mb-2 text-yt-muted")
+    
+    for other in VIDEOS:
+        if other["id"] == vid["id"]:
+            continue
+            
+        s_card = html.DIV(Class="flex space-x-2 cursor-pointer group")
+        s_thumb = html.DIV(Class="relative w-36 aspect-video rounded-lg overflow-hidden bg-yt-surface flex-shrink-0")
+        s_thumb <= html.IMG(src=other["thumbnail"], Class="w-full h-full object-cover group-hover:scale-105 transition duration-200")
+        s_card <= s_thumb
+        
+        s_info = html.DIV(Class="flex flex-col min-w-0")
+        s_info <= html.H4(other["title"], Class="text-xs font-semibold line-clamp-2 leading-snug group-hover:text-blue-400 transition")
+        s_info <= html.P(other["channel"], Class="text-[11px] text-yt-muted mt-1")
+        s_info <= html.P(other["views"], Class="text-[11px] text-yt-muted")
+        s_card <= s_info
+        
+        s_card.bind("click", lambda evt, v=other: open_video_view(v))
+        secondary <= s_card
+
+    wrapper <= primary
+    wrapper <= secondary
+    main <= wrapper
+
+def render_shorts_view():
+    """Renders vertical Shorts reel layout."""
+    global current_view
+    current_view = "shorts"
+    set_active_nav("nav-shorts")
+    
+    main = document["main-content"]
+    main.clear()
+    
+    reel_container = html.DIV(Class="flex flex-col items-center space-y-8 max-w-md mx-auto py-4")
+    
+    for short in SHORTS:
+        card = html.DIV(Class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black shadow-2xl border border-yt-border flex flex-col justify-end p-4")
+        
+        # HTML5 Video element for short
+        v_elem = html.VIDEO(src=short["video_url"], controls=True, loop=True, Class="absolute inset-0 w-full h-full object-cover")
+        card <= v_elem
+        
+        # Overlay Info
+        overlay = html.DIV(Class="relative z-10 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 rounded-xl space-y-2 text-white pointer-events-none")
+        overlay <= html.H3(short["title"], Class="font-bold text-sm")
+        overlay <= html.P(f"@{short['channel']}", Class="text-xs font-medium text-gray-300")
+        card <= overlay
+        
+        reel_container <= card
+        
+    main <= reel_container
+
+def render_subscriptions_view():
+    """Displays subscribed channels and their videos."""
+    global current_view
+    current_view = "subscriptions"
+    set_active_nav("nav-subs")
+    
+    subs = [v for v in VIDEOS if v["is_subscribed"]]
+    render_home_view(subs)
+
+def render_history_view():
+    """Displays watched videos in historical order."""
+    global current_view
+    current_view = "history"
+    set_active_nav("nav-history")
+    
+    hist_videos = [v for v in VIDEOS if v["id"] in history_ids]
+    render_home_view(hist_videos)
+
+def render_liked_view():
+    """Displays liked videos."""
+    global current_view
+    current_view = "liked"
+    set_active_nav("nav-liked")
+    
+    liked_vids = [v for v in VIDEOS if v["is_liked"]]
+    render_home_view(liked_vids)
+
+# Theme Toggle Handler
+def toggle_theme(e):
+    html_el = document.documentElement
+    theme_icon = document["theme-toggle-btn"].select_one("i")
+    if html_el.classList.contains("dark"):
+        html_el.classList.remove("dark")
+        theme_icon.className = "fa-solid fa-sun"
+    else:
+        html_el.classList.add("dark")
+        theme_icon.className = "fa-solid fa-moon"
+
+# Bind Global Event Listeners via Brython
+document["theme-toggle-btn"].bind("click", toggle_theme)
+
+@bind(document["nav-home"], "click")
+def go_home(e):
+    render_home_view()
+
+@bind(document["nav-shorts"], "click")
+def go_shorts(e):
+    render_shorts_view()
+
+@bind(document["nav-subs"], "click")
+def go_subs(e):
+    render_subscriptions_view()
+
+@bind(document["nav-history"], "click")
+def go_hist(e):
+    render_history_view()
+
+@bind(document["nav-liked"], "click")
+def go_liked(e):
+    render_liked_view()
+
+@bind(document["nav-trending"], "click")
+def go_trending(e):
+    render_home_view()
+
+@bind(document["upload-btn"], "click")
+def on_upload(e):
+    window.alert("Upload Modal: Choose a video file to upload to your Brython YouTube channel!")
+
+@bind(document["mic-btn"], "click")
+def on_mic(e):
+    window.alert("Voice Search: Listening for Python commands...")
+
+# Initialize Page Render
+render_home_view()
+    </script>
+</body>
+</html>

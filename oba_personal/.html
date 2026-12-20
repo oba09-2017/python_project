@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini — Your AI assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <button class="icon-button mobile-only" id="close-sidebar" aria-label="Close menu">×</button>
+        <span class="gemini-mark" aria-hidden="true">✦</span>
+        <span class="brand-name">Gemini</span>
+      </div>
+
+      <button class="new-chat-button" id="new-chat">
+        <span class="plus">+</span>
+        <span>New chat</span>
+      </button>
+
+      <nav class="history" aria-label="Chat history">
+        <p class="section-label">Recent</p>
+        <button class="history-item active"><span class="history-icon">◌</span>Ideas for my next project</button>
+        <button class="history-item"><span class="history-icon">◌</span>Plan a weekend trip</button>
+        <button class="history-item"><span class="history-icon">◌</span>Explain quantum computing</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="footer-item"><span>?</span> Help</button>
+        <button class="footer-item"><span>◷</span> Activity</button>
+        <button class="footer-item"><span>⚙</span> Settings</button>
+        <div class="profile"><span class="avatar">O</span><span>Obaloluwa</span><span class="more">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="open-sidebar" aria-label="Open menu">☰</button>
+        <span class="mobile-brand"><span class="gemini-mark">✦</span> Gemini</span>
+        <button class="model-picker" aria-label="Select model">Gemini <span class="model-badge">2.0 Flash</span> <span class="chevron">⌄</span></button>
+        <div class="top-actions">
+          <button class="icon-button" aria-label="Share chat">↗</button>
+          <button class="icon-button" aria-label="More options">•••</button>
+        </div>
+      </header>
+
+      <section class="chat-area" id="chat-area">
+        <div class="welcome" id="welcome">
+          <div class="welcome-mark">✦</div>
+          <h1>Hello, Obaloluwa</h1>
+          <p>How can I help you today?</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Help me brainstorm a creative project idea">
+              <span>✧</span><strong>Brainstorm ideas</strong><small>for a creative project</small>
+            </button>
+            <button class="suggestion" data-prompt="Create a simple healthy meal plan for this week">
+              <span>♡</span><strong>Make a plan</strong><small>for a healthy week</small>
+            </button>
+            <button class="suggestion" data-prompt="Explain a complex topic in simple terms">
+              <span>◎</span><strong>Explain something</strong><small>in simple terms</small>
+            </button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </section>
+
+      <div class="composer-wrap">
+        <form class="composer" id="chat-form">
+          <textarea id="prompt" rows="1" placeholder="Ask Gemini" aria-label="Message Gemini"></textarea>
+          <div class="composer-tools">
+            <div class="tool-group">
+              <button type="button" class="tool-button" title="Attach file">＋ <span>Tools</span></button>
+              <button type="button" class="tool-button" title="Use microphone">♩</button>
+            </div>
+            <button type="submit" class="send-button" id="send-button" aria-label="Send message" disabled>↑</button>
+          </div>
+        </form>
+        <p class="disclaimer">Gemini can make mistakes, so double-check it. <a href="#">Your privacy &amp; Gemini</a></p>
+      </div>
+    </main>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <script src="app.js"></script>
+</body>
+</html>

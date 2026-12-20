@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add an Author</title>
+  <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #ff5679;
+            margin: 20px;
+        }
+        h1 {
+          background-color: #f0e6d2;
+          padding: 10px; 
+          color: #ff0000;
+          border: 1px solid #ccc;
+          border-radius: 5px;
+          box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            color: #50372c;
+          }
+        input, select {
+            width: 300px;
+            padding: 5px;
+            color: #987f65;
+            margin-top: 5px;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #d8db34;
+            color: rgb(144, 16, 16);
+            border: none;
+            cursor: pointer;
+          }
+    
+    </style>  
+
+</head>
+<body>
+  <h1>Add a New Author</h1>
+  <p>Enter the author's name and age.</p>
+  <form method="POST" action="/authors/add">
+    <label for="name">Author Name:</label>
+    <input type="text" id="name" name="name" required>
+    <br><br>
+
+    <label for="age">Age:</label>
+    <input type="number" id="age" name="age" min="0">
+    <br><br>
+
+    <button type="submit">Add Author</button>
+  </form>
+
+  <br>
+  <a href="/authors">Back to Authors</a>
+  <br><br>
+  <a href="/">Back to Home</a>
+  <br><br>
+  <a href="/books">Back to Books</a>
+  <br><br>
+  <a href="/books/add">Add to Books</a>
+
+</body>
+</html>

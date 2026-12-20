@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Watchlist</title>
+    <!-- Bootstrap CSS CDN for quick styling -->
+    <link rel="stylesheet" href="/static/styles/watchlist.css">
+    <link rel="stylesheet" href="/static/styles/index.css">
+
+</head>
+<body class="bg-light">
+
+    <div class="container my-5">
+        <div class="watchlist-header">
+            <h1>🎬 My Watchlist</h1>
+            <a href="/movies/add" class="add-movie-btn">Add Movie</a>
+        </div>
+
+        <button class="back_home-btn" onclick="window.location.href='/'">Back to Home</button>
+
+        <div id="movie_grid">
+            {% for movie in movies %}
+            <a href="/movies/{{ movie.id }}" class="movie_card_link" style="text-decoration: none;">
+                <div class="movie_card">
+                    <img src="{{ movie.image_path }}" alt="{{ movie.title }} Poster" />
+                    <div class="movie_title_rating">
+                        <h2 class="movie_title">{{ movie.title }}</h2>
+                        <p class="movie_rating">★ {{ movie.rating }}/10</p>
+                    </div>
+                    <ul class="movie_stats">
+                        <li>{{ movie.year }} •</li>
+                        <li>{{ movie.genre }} •</li>
+                        <li>{{ movie.duration }}</li>
+                    </ul>
+                </div>
+                <form action="/movies/{{ movie.id }}/remove_from_watchlist" method="GET" onsubmit="return confirm('Are you sure you want to remove this movie from your watchlist?');">
+                    <button class="remove_from_watchlist_btn" type="submit">Remove from Watchlist</button>
+                </form>
+
+                <form action="/movies/{{ movie.id }}/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this movie?');">
+                    <button class="delete_movie_btn" type="submit">Delete Movie</button>
+                </form>
+                <form action="/movies/{{ movie.id }}/edit" method="GET">
+                    <button class="edit_movies_btn" type="submit">Edit Movie</button>
+                </form>
+            </a>
+            {% else %}
+            <p style="grid-column: 1 / -1; text-align: center; color: #888; padding: 2rem;">No movies in your watchlist.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Optional JavaScript for delete functionality -->
+    <script>
+        function deleteMovie(id) {
+            if (confirm('Are you sure you want to delete this movie?')) {
+                fetch(`/movies/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to delete movie');
+                    }
+                });
+            }
+        }
+    </script>
+
+</body>
+</html>

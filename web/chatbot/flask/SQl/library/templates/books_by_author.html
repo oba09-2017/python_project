@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Author Books</title>
+</head>
+<body>
+    
+    <h1>Author with Books</h1>
+
+    <h2>{{ author.name }}</h2>
+    <ul>
+    {% for book in books %}
+        <!-- Fixed: changed book.title to book.book_title -->
+        <li>{{ book.book_title }} {% if book.book_year %}({{ book.book_year }}){% endif %}</li>
+    {% endfor %}
+    </ul>
+
+
+</body>
+</html>

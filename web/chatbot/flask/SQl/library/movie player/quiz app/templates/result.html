@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Results - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="result-header">
+    <h1>Quiz Completed!</h1>
+    <p class="subtitle">You have completed the <strong>{{ result.category_name }}</strong> Quiz.</p>
+</div>
+
+<table class="results-table">
+    <thead>
+        <tr>
+            <th>Result</th>
+            <th>Score</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Total Questions</td>
+            <td>{{ result.total_questions }}</td>
+        </tr>
+        <tr>
+            <td>Correct Answers</td>
+            <td>{{ result.correct_answers }}</td>
+        </tr>
+        <tr>
+            <td>Incorrect Answers</td>
+            <td>{{ result.incorrect_answers }}</td>
+        </tr>
+        <tr>
+            <td>Final Score</td>
+            <td>{{ result.correct_answers }}/{{ result.total_questions }}</td>
+        </tr>
+        <tr class="highlight-row">
+            <td>Percentage</td>
+            <td>{{ result.percentage }}%</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="actions">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Return Home</a>
+    <a href="{{ url_for('categories') }}" class="btn btn-secondary">Try Another Category</a>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Master - Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Quiz Masters</h1>
+    <p class="subtitle">
+        Welcome to Quiz Masters! Test your knowledge across multiple categories
+        with quick multiple-choice quizzes.
+    </p>
+    <a href="{{ url_for('categories') }}" class="btn btn-primary">Start Quiz</a>
+</section>
+{% endblock %}

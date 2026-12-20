@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Choose a Category - Quiz Master{% endblock %}
+
+{% block content %}
+<h1>Choose a Quiz Category</h1>
+<p class="subtitle">Select a topic below to begin your quiz.</p>
+
+<ul class="category-list">
+    {% for category in categories %}
+    <li class="category-item">
+        <div class="category-info">
+            <h2>{{ category.name }}</h2>
+            <p>{{ category.description }}</p>
+        </div>
+        <a href="{{ url_for('quiz', category_id=category.id) }}" class="btn btn-primary">
+            Start Quiz
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+
+<div class="actions">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Back Home</a>
+</div>
+{% endblock %}

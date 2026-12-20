@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit an Author</title>
+  <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 24px;
+            color: aqua;
+        }
+        h1 {
+            background-image: none;
+            background-color: #ba810e;
+            animation-name: unset;
+            animation:color-change 2s infinite alternate;
+            color: #ff0000;
+            background-color: beige;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            color: #08b469;
+        }
+        input, select {
+            width: 300px;
+            padding: 5px;
+            margin-top: 5px;
+            color: tan;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #a1db34;
+            color: darkgoldenrod;
+            border: none;
+            cursor: pointer;
+          }
+    
+    </style>  
+</head>
+<body>
+  <h1>Edit Author</h1>
+  <p>Enter the updated details for the author.</p>
+  <form method="POST" action="{{ url_for('save_author_edit', id=author.id) }}">
+    <label for="name">Author Name:</label>
+    <input type="text" id="name" name="name" value="{{ author.name }}" required>
+    <br><br>
+
+    <label for="age">Age:</label>
+    <input type="number" id="age" name="age" min="0" value="{{ author.age if author.age is not none else '' }}">
+    <br><br>
+    <button type="submit">Update Author</button>
+  </form>
+
+  <br>
+  <a href="/authors">Back to Authors</a>
+  <br><br>
+  <a href="/">Back to Home</a>
+  <br><br>
+  <a href="/books">Back to Books</a>
+  <br><br>
+  <a href="/books/add">Add to Books</a>
+
+</body>
+</html>

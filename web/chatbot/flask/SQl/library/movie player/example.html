@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CinePulse - Cinema & Audio Player</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            900: '#881337',
+                        },
+                        dark: {
+                            950: '#07090e',
+                            900: '#0b0f19',
+                            800: '#111827',
+                            700: '#1f2937',
+                            600: '#374151'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+        .glass-nav {
+            background: rgba(11, 15, 25, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card:hover {
+            border-color: rgba(244, 63, 94, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(244, 63, 94, 0.2);
+        }
+        
+        /* Custom seekbar styling */
+        input[type=range] {
+            -moz-animatio: none;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            cursor: pointer;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #f43f5e;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -4px;
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.8);
+        }
+        .playing-wave span {
+            display: inline-block;
+            width: 3px;
+            background-color: #f43f5e;
+            animation: wave 1.2s infinite ease-in-out;
+            border-radius: 3px;
+        }
+        .playing-wave span:nth-child(1) { height: 60%; animation-delay: 0.1s; }
+        .playing-wave span:nth-child(2) { height: 100%; animation-delay: 0.3s; }
+        .playing-wave span:nth-child(3) { height: 40%; animation-delay: 0.2s; }
+        .playing-wave span:nth-child(4) { height: 80%; animation-delay: 0.4s; }
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-dark-950 text-gray-100 font-sans min-h-screen flex flex-col pb-36 selection:bg-brand-500 selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-gray-800/80 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-500 to-amber-500 flex items-center justify-center shadow-lg shadow-brand-600/30">
+                        <i class="fa-solid fa-play text-white text-base ml-0.5"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-gray-100 to-brand-500 bg-clip-text text-transparent">CinePulse</span>
+                        <span class="text-[10px] block font-semibold text-brand-500 uppercase tracking-widest -mt-1">Cinema & Soundtracks</span>
+                    </div>
+                </div>
+
+                <!-- Search Input -->
+                <div class="hidden md:flex flex-1 max-w-md mx-8 relative">
+                    <div class="relative w-full">
+                        <input type="text" id="searchInput" placeholder="Search movies, scores, actors..." 
+                            class="w-full bg-dark-900 border border-gray-700/80 rounded-full py-2.5 pl-11 pr-10 text-sm text-gray-200 placeholder-gray-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all shadow-inner">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-gray-400 text-sm"></i>
+                        <button id="clearSearchBtn" class="hidden absolute right-3.5 top-3 text-gray-400 hover:text-white">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <button id="customUrlBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-dark-800 border border-gray-700 hover:border-gray-500 text-gray-300 hover:text-white text-xs sm:text-sm font-semibold transition-all">
+                        <i class="fa-solid fa-link text-brand-500"></i>
+                        <span class="hidden sm:inline">Load Custom Media</span>
+                    </button>
+
+                    <button id="pythonBackendBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 text-xs sm:text-sm font-semibold transition-all">
+                        <i class="fa-brands fa-python text-lg"></i>
+                        <span class="hidden sm:inline">Python Backend</span>
+                    </button>
+
+                    <button id="watchlistToggleBtn" class="relative p-2.5 rounded-xl bg-dark-800 border border-gray-700 hover:border-gray-600 text-gray-300 hover:text-white transition-all">
+                        <i class="fa-solid fa-bookmark text-base"></i>
+                        <span id="watchlistBadge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-brand-500 text-white text-[11px] font-bold flex items-center justify-center hidden">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="pb-4 md:hidden">
+                <div class="relative w-full">
+                    <input type="text" id="mobileSearchInput" placeholder="Search movies or sound tracks..." 
+                        class="w-full bg-dark-900 border border-gray-700 rounded-xl py-2 pl-10 pr-4 text-sm text-gray-200 placeholder-gray-400 focus:outline-none focus:border-brand-500">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+        
+        <!-- Video Player / Hero Theater Container -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-film text-brand-500"></i> Modern Theater Experience
+                </h2>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-gray-400">Sample Stream Source:</span>
+                    <select id="heroVideoSelector" class="bg-dark-800 border border-gray-700 text-gray-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-brand-500">
+                        <option value="0">Tears of Steel (4K Sci-Fi)</option>
+                        <option value="1">Big Buck Bunny (Animation)</option>
+                        <option value="2">Sintel (Fantasy Quest)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="relative rounded-3xl overflow-hidden bg-black border border-gray-800 shadow-2xl group" id="videoContainer">
+                <!-- Video Element -->
+                <video id="heroVideo" class="w-full aspect-video object-cover cursor-pointer" poster="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=80">
+                    <source id="videoSource" src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+
+                <!-- Overlay Gradient & Big Center Play Button (Visible on Pause) -->
+                <div id="videoOverlay" class="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center transition-opacity duration-300">
+                    <button id="bigPlayBtn" class="w-20 h-20 rounded-full bg-brand-600 hover:bg-brand-500 text-white flex items-center justify-center text-3xl shadow-2xl shadow-brand-600/50 hover:scale-110 transition-all">
+                        <i class="fa-solid fa-play ml-1"></i>
+                    </button>
+                    <div class="absolute top-6 left-6 max-w-lg">
+                        <span id="heroVideoTag" class="px-3 py-1 rounded-md bg-brand-600 text-white text-xs font-bold uppercase tracking-wider mb-2 inline-block">Full Movie / Trailer Preview</span>
+                        <h3 id="heroVideoTitle" class="text-2xl sm:text-3xl font-extrabold text-white drop-shadow-md">Tears of Steel</h3>
+                    </div>
+                </div>
+
+                <!-- Custom HTML5 Video Player Bar -->
+                <div id="videoControls" class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black via-black/80 to-transparent transition-opacity duration-300 opacity-0 group-hover:opacity-100 flex flex-col gap-2">
+                    <!-- Custom Seekbar -->
+                    <div class="flex items-center gap-3">
+                        <input type="range" id="videoSeekBar" min="0" max="100" value="0" step="0.1" class="w-full">
+                    </div>
+
+                    <div class="flex items-center justify-between text-white text-sm pt-1">
+                        <!-- Left Controls -->
+                        <div class="flex items-center gap-4">
+                            <button id="vidPlayPauseBtn" class="hover:text-brand-500 transition-colors">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <button id="vidMuteBtn" class="hover:text-brand-500 transition-colors">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                                <input type="range" id="vidVolumeBar" min="0" max="1" step="0.05" value="1" class="w-16 sm:w-24">
+                            </div>
+                            <span class="text-xs font-mono text-gray-300" id="vidTimeDisplay">00:00 / 00:00</span>
+                        </div>
+
+                        <!-- Right Controls -->
+                        <div class="flex items-center gap-3">
+                            <div class="relative group/speed">
+                                <button id="vidSpeedBtn" class="text-xs font-bold px-2 py-1 rounded bg-white/10 hover:bg-white/20">1.0x</button>
+                                <div class="absolute bottom-full right-0 mb-2 hidden group-hover/speed:flex flex-col bg-dark-800 border border-gray-700 rounded-lg p-1 text-xs space-y-1 shadow-xl">
+                                    <button onclick="setVideoSpeed(0.5)" class="px-3 py-1 hover:bg-brand-600 rounded text-left">0.5x</button>
+                                    <button onclick="setVideoSpeed(1.0)" class="px-3 py-1 hover:bg-brand-600 rounded text-left">1.0x</button>
+                                    <button onclick="setVideoSpeed(1.5)" class="px-3 py-1 hover:bg-brand-600 rounded text-left">1.5x</button>
+                                    <button onclick="setVideoSpeed(2.0)" class="px-3 py-1 hover:bg-brand-600 rounded text-left">2.0x</button>
+                                </div>
+                            </div>
+                            <button id="vidPipBtn" title="Picture in Picture" class="hover:text-brand-500 text-sm">
+                                <i class="fa-solid fa-clone"></i>
+                            </button>
+                            <button id="vidFullscreenBtn" title="Toggle Fullscreen" class="hover:text-brand-500 text-sm">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filters and Genres Bar -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none no-scrollbar" id="genreContainer">
+                    <!-- Dynamic genres -->
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+                    <span class="text-xs text-gray-400 font-medium">Sort By:</span>
+                    <select id="sortSelect" class="bg-dark-800 border border-gray-700 text-gray-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500">
+                        <option value="rating-desc">Rating: High to Low</option>
+                        <option value="year-desc">Release Date: Newest</option>
+                        <option value="title-asc">Title: A to Z</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Header -->
+        <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+            <h2 id="sectionHeading" class="text-xl font-bold text-white flex items-center gap-2">
+                <span>Featured Catalog</span>
+                <span id="resultCount" class="text-xs bg-dark-800 text-gray-400 px-2 py-0.5 rounded-full font-normal">8 Movies</span>
+            </h2>
+            <button id="clearFiltersBtn" class="hidden text-xs text-brand-500 hover:text-brand-400 font-semibold transition-colors">
+                Reset Filters
+            </button>
+        </div>
+
+        <!-- Movies Grid -->
+        <section id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- Dynamic Movie Cards inserted here -->
+        </section>
+
+        <!-- Empty State -->
+        <section id="emptyState" class="hidden py-16 text-center space-y-4">
+            <div class="w-20 h-20 bg-dark-800 rounded-full flex items-center justify-center mx-auto text-gray-500 text-3xl border border-gray-700">
+                <i class="fa-solid fa-film"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">No Movies Found</h3>
+            <p class="text-gray-400 text-sm max-w-sm mx-auto">We couldn't find any titles matching your filter or search query.</p>
+            <button onclick="resetFilters()" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-xl transition-all">
+                Clear Filters & Search
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Sticky MP3 Audio Player -->
+    <div id="stickyAudioPlayer" class="fixed bottom-0 left-0 right-0 z-50 glass-nav border-t border-gray-800 px-4 py-3 shadow-2xl transition-all">
+        <audio id="audioElement" preload="metadata"></audio>
+
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 md:gap-6">
+            
+            <!-- Track Info -->
+            <div class="flex items-center gap-3 w-full md:w-1/4 shrink-0">
+                <img id="audioPoster" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=200&q=80" class="w-12 h-12 rounded-lg object-cover border border-gray-700 shadow-md">
+                <div class="overflow-hidden">
+                    <h4 id="audioTrackTitle" class="text-xs sm:text-sm font-bold text-white truncate">Select a Movie Soundtrack</h4>
+                    <p id="audioTrackArtist" class="text-[11px] text-gray-400 truncate">CinePulse Audio Player</p>
+                </div>
+                <!-- Animated Visualizer wave -->
+                <div id="audioWave" class="hidden playing-wave h-4 gap-0.5 items-end ml-2">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+
+            <!-- Controls & Seek Bar -->
+            <div class="flex flex-col items-center gap-1.5 w-full md:w-2/4">
+                <div class="flex items-center gap-5">
+                    <button id="shuffleBtn" class="text-gray-400 hover:text-white text-xs transition-colors" title="Shuffle">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                    <button id="prevTrackBtn" class="text-gray-300 hover:text-white text-sm transition-colors">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </button>
+                    <button id="playPauseAudioBtn" class="w-10 h-10 rounded-full bg-brand-600 hover:bg-brand-500 text-white flex items-center justify-center text-sm shadow-lg shadow-brand-600/30 transition-transform active:scale-95">
+                        <i class="fa-solid fa-play ml-0.5"></i>
+                    </button>
+                    <button id="nextTrackBtn" class="text-gray-300 hover:text-white text-sm transition-colors">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                    <button id="loopBtn" class="text-gray-400 hover:text-white text-xs transition-colors" title="Loop Track">
+                        <i class="fa-solid fa-repeat"></i>
+                    </button>
+                </div>
+                
+                <div class="w-full flex items-center gap-3">
+                    <span id="audioCurrentTime" class="text-[10px] font-mono text-gray-400 min-w-[32px] text-right">0:00</span>
+                    <input type="range" id="audioSeekBar" min="0" max="100" value="0" step="0.1" class="w-full">
+                    <span id="audioDuration" class="text-[10px] font-mono text-gray-400 min-w-[32px]">0:00</span>
+                </div>
+            </div>
+
+            <!-- Volume & Extra Options -->
+            <div class="hidden md:flex items-center justify-end gap-3 w-1/4">
+                <button id="audioMuteBtn" class="text-gray-400 hover:text-white text-xs">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+                <input type="range" id="audioVolumeBar" min="0" max="1" step="0.05" value="0.8" class="w-20">
+                <span class="text-xs font-semibold px-2 py-1 rounded bg-dark-800 border border-gray-700 text-brand-400">MP3 320kbps</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Movie Details & Video Stream Modal -->
+    <div id="movieModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-dark-900 border border-gray-700 w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300 relative flex flex-col max-h-[90vh]">
+            
+            <button id="closeModalBtn" class="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center border border-white/20 transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="overflow-y-auto">
+                <!-- Modal Video Header -->
+                <div class="relative bg-black aspect-video flex items-center justify-center">
+                    <video id="modalVideo" class="w-full h-full object-cover" controls poster="">
+                        <source id="modalVideoSource" src="" type="video/mp4">
+                    </video>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-800 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span id="modalRating" class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold px-2.5 py-0.5 rounded flex items-center gap-1">
+                                    <i class="fa-solid fa-star"></i> <span>8.5</span>
+                                </span>
+                                <span id="modalYear" class="text-xs text-gray-300 bg-dark-800 border border-gray-700 px-2.5 py-0.5 rounded">2023</span>
+                                <span id="modalRuntime" class="text-xs text-gray-300 bg-dark-800 border border-gray-700 px-2.5 py-0.5 rounded">142 min</span>
+                            </div>
+                            <h3 id="modalTitle" class="text-2xl sm:text-3xl font-extrabold text-white">Movie Title</h3>
+                            <p id="modalGenres" class="text-xs text-brand-400 font-semibold mt-1">Action, Sci-Fi</p>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <button id="modalPlaySoundtrackBtn" class="px-4 py-2.5 rounded-xl bg-dark-800 border border-gray-700 hover:border-brand-500 text-white font-semibold text-xs flex items-center gap-2 transition-all">
+                                <i class="fa-solid fa-music text-brand-500"></i> Play Score MP3
+                            </button>
+                            <button id="modalWatchlistBtn" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs flex items-center gap-2 transition-all">
+                                <i class="fa-solid fa-plus"></i> Watchlist
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Overview -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Synopsis</h4>
+                        <p id="modalOverview" class="text-gray-300 text-sm leading-relaxed">
+                            Overview text goes here...
+                        </p>
+                    </div>
+
+                    <!-- Top Cast Grid -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Top Cast</h4>
+                        <div id="modalCast" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <!-- Cast items dynamic -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Python Integration Information Modal -->
+    <div id="pythonModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-dark-900 border border-emerald-500/30 w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300 relative p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
+            
+            <button id="closePythonModalBtn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-dark-800 text-gray-400 hover:text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 border-b border-gray-800 pb-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-2xl">
+                    <i class="fa-brands fa-python"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white">Python Streaming Architecture</h3>
+                    <p class="text-xs text-gray-400">Byte-Range Streaming (MP4) & MP3 Serving with Flask</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-sm text-gray-300">
+                <p>
+                    To serve continuous video streaming and audio MP3 playback from a custom Python backend (such as Flask or FastAPI), use <strong class="text-emerald-400">HTTP Byte-Range Headers</strong> for smooth scrubbing:
+                </p>
+
+                <div class="bg-black/80 border border-gray-800 rounded-xl p-4 space-y-2">
+                    <h4 class="font-bold text-white text-xs uppercase tracking-wider text-emerald-400">Python Flask Byte-Range Streaming Server:</h4>
+                    <pre class="text-xs font-mono text-gray-300 overflow-x-auto p-2 bg-dark-950 rounded-lg"><code>from flask import Flask, render_template, Response, request
+import os
+
+app = Flask(__name__)
+VIDEO_PATH = "media/movie_stream.mp4"
+
+def get_chunk(full_path, start, length):
+    with open(full_path, 'rb') as f:
+        f.seek(start)
+        return f.read(length)
+
+@app.route('/stream/video')
+def stream_video():
+    range_header = request.headers.get('Range', None)
+    if not range_header:
+        return Response(open(VIDEO_PATH, 'rb'), mimetype='video/mp4')
+    
+    size = os.path.getsize(VIDEO_PATH)
+    byte1, byte2 = range_header.replace('bytes=', '').split('-')
+    start = int(byte1)
+    length = 1024 * 1024 # 1MB Chunk
+    
+    if byte2:
+        length = int(byte2) - start + 1
+        
+    data = get_chunk(VIDEO_PATH, start, length)
+    resp = Response(data, 206, mimetype='video/mp4', content_type='video/mp4')
+    resp.headers.add('Content-Range', f'bytes {start}-{start + len(data) - 1}/{size}')
+    resp.headers.add('Accept-Ranges', 'bytes')
+    return resp
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Media Link Input Modal -->
+    <div id="customUrlModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-dark-900 border border-gray-700 w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl transform scale-95 transition-transform duration-300">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-link text-brand-500"></i> Load Custom MP4 / MP3 URL
+            </h3>
+            <p class="text-xs text-gray-400">Paste any direct MP4 video link or MP3 audio link to stream in CinePulse.</p>
+            <div class="space-y-3">
+                <input type="text" id="customMediaUrl" placeholder="https://domain.com/file.mp4" class="w-full bg-dark-800 border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                <select id="customMediaType" class="w-full bg-dark-800 border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                    <option value="video">Play in Hero Video Theater</option>
+                    <option value="audio">Play in Sticky Audio Player</option>
+                </select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="cancelCustomUrlBtn" class="px-4 py-2 rounded-xl bg-dark-800 text-gray-300 text-xs font-semibold">Cancel</button>
+                <button id="loadCustomUrlBtn" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-500">Load Media</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Movies & Soundtracks Master Database
+        const MOVIES_DATA = [
+            {
+                id: 1,
+                title: "Tears of Steel",
+                genre: ["Sci-Fi", "Action"],
+                rating: 8.9,
+                year: 2024,
+                runtime: "148 min",
+                poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+                audioUrl: "https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a7322c.mp3?filename=cyberpunk-2099-main-theme-10821.mp3",
+                audioTitle: "Neon Horizon (Original Motion Picture Score)",
+                audioArtist: "Synthetix Orchestra",
+                overview: "In a dystopian futuristic metropolis, a group of soldiers and scientists gather at the Oude Kerk in Amsterdam to stage a desperate rescue attempt across timelines.",
+                cast: [{ name: "Alex Vance", role: "Kaelen Cross" }, { name: "Elena Rostova", role: "Dr. Nyx" }]
+            },
+            {
+                id: 2,
+                title: "Big Buck Bunny",
+                genre: ["Animation", "Comedy"],
+                rating: 8.6,
+                year: 2023,
+                runtime: "90 min",
+                poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+                audioUrl: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=fantasy-orchestral-suite-112898.mp3",
+                audioTitle: "Forest Awakening (Main Theme)",
+                audioArtist: "Eldoria Symphony",
+                overview: "A giant rabbit with a heart of gold decides to take revenge on three bullying rodents who ruin his peaceful forest morning.",
+                cast: [{ name: "Bunny", role: "Hero" }, { name: "Frank", role: "Leader Rodent" }]
+            },
+            {
+                id: 3,
+                title: "Sintel - The Dragon Quest",
+                genre: ["Fantasy", "Adventure"],
+                rating: 9.0,
+                year: 2024,
+                runtime: "125 min",
+                poster: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=600&q=80",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+                audioUrl: "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c36149f1db.mp3?filename=epic-cinematic-trailer-11398.mp3",
+                audioTitle: "The Dragon's Flight",
+                audioArtist: "Hans Zimmer Style Ensemble",
+                overview: "A lonely young woman, Sintel, helps a injured baby dragon she names Scales. When Scales is snatched by an adult dragon, Sintel embarks on a dangerous journey.",
+                cast: [{ name: "Sintel", role: "Wanderer" }, { name: "Scales", role: "Dragon" }]
+            },
+            {
+                id: 4,
+                title: "For Bigger Blazes",
+                genre: ["Action", "Thriller"],
+                rating: 7.9,
+                year: 2022,
+                runtime: "110 min",
+                poster: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=600&q=80",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                audioUrl: "https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=action-thriller-beat-9952.mp3",
+                audioTitle: "High Speed Pursuit",
+                audioArtist: "Pulse Beats Lab",
+                overview: "An elite fire rescue squad navigates extreme thermal storms and industrial sabotages to save a stranded tech research team.",
+                cast: [{ name: "Mark Stone", role: "Captain" }, { name: "Sarah Vance", role: "Pilot" }]
+            }
+        ];
+
+        const ALL_GENRES = ["All", "Sci-Fi", "Action", "Animation", "Comedy", "Fantasy", "Adventure", "Thriller"];
+
+        // Application State
+        let currentGenre = "All";
+        let searchQuery = "";
+        let sortBy = "rating-desc";
+        let watchlist = JSON.parse(localStorage.getItem('cinepulse_watchlist') || '[]');
+        let currentAudioIndex = 0;
+
+        // Video Player Setup
+        const heroVideo = document.getElementById('heroVideo');
+        const heroVideoSource = document.getElementById('videoSource');
+        const heroVideoSelector = document.getElementById('heroVideoSelector');
+        const videoOverlay = document.getElementById('videoOverlay');
+        const bigPlayBtn = document.getElementById('bigPlayBtn');
+        const vidPlayPauseBtn = document.getElementById('vidPlayPauseBtn');
+        const videoSeekBar = document.getElementById('videoSeekBar');
+        const vidVolumeBar = document.getElementById('vidVolumeBar');
+        const vidMuteBtn = document.getElementById('vidMuteBtn');
+        const vidTimeDisplay = document.getElementById('vidTimeDisplay');
+        const vidFullscreenBtn = document.getElementById('vidFullscreenBtn');
+        const vidPipBtn = document.getElementById('vidPipBtn');
+        const videoContainer = document.getElementById('videoContainer');
+
+        // Audio Player Setup
+        const audioElement = document.getElementById('audioElement');
+        const playPauseAudioBtn = document.getElementById('playPauseAudioBtn');
+        const audioSeekBar = document.getElementById('audioSeekBar');
+        const audioVolumeBar = document.getElementById('audioVolumeBar');
+        const audioCurrentTime = document.getElementById('audioCurrentTime');
+        const audioDuration = document.getElementById('audioDuration');
+        const audioTrackTitle = document.getElementById('audioTrackTitle');
+        const audioTrackArtist = document.getElementById('audioTrackArtist');
+        const audioPoster = document.getElementById('audioPoster');
+        const audioWave = document.getElementById('audioWave');
+        const audioMuteBtn = document.getElementById('audioMuteBtn');
+
+        // Initial Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGenrePills();
+            renderMovies();
+            updateWatchlistBadge();
+            loadAudioTrack(0, false);
+        });
+
+        // Toggle Synchronized Playback (Video vs Audio)
+        heroVideo.addEventListener('play', () => {
+            if (!audioElement.paused) {
+                audioElement.pause();
+                updateAudioPlayIcon(false);
+            }
+            videoOverlay.classList.add('opacity-0', 'pointer-events-none');
+            vidPlayPauseBtn.innerHTML = `<i class="fa-solid fa-pause"></i>`;
+        });
+
+        heroVideo.addEventListener('pause', () => {
+            videoOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            vidPlayPauseBtn.innerHTML = `<i class="fa-solid fa-play"></i>`;
+        });
+
+        bigPlayBtn.addEventListener('click', () => heroVideo.play());
+        heroVideo.addEventListener('click', () => {
+            if (heroVideo.paused) heroVideo.play();
+            else heroVideo.pause();
+        });
+
+        vidPlayPauseBtn.addEventListener('click', () => {
+            if (heroVideo.paused) heroVideo.play();
+            else heroVideo.pause();
+        });
+
+        // Video Time Updating & Seeking
+        heroVideo.addEventListener('timeupdate', () => {
+            if (!isNaN(heroVideo.duration)) {
+                const pct = (heroVideo.currentTime / heroVideo.duration) * 100;
+                videoSeekBar.value = pct;
+                vidTimeDisplay.textContent = `${formatTime(heroVideo.currentTime)} / ${formatTime(heroVideo.duration)}`;
+            }
+        });
+
+        videoSeekBar.addEventListener('input', () => {
+            if (!isNaN(heroVideo.duration)) {
+                heroVideo.currentTime = (videoSeekBar.value / 100) * heroVideo.duration;
+            }
+        });
+
+        vidVolumeBar.addEventListener('input', () => {
+            heroVideo.volume = vidVolumeBar.value;
+            vidMuteBtn.innerHTML = vidVolumeBar.value == 0 ? `<i class="fa-solid fa-volume-xmark"></i>` : `<i class="fa-solid fa-volume-high"></i>`;
+        });
+
+        vidMuteBtn.addEventListener('click', () => {
+            heroVideo.muted = !heroVideo.muted;
+            vidMuteBtn.innerHTML = heroVideo.muted ? `<i class="fa-solid fa-volume-xmark"></i>` : `<i class="fa-solid fa-volume-high"></i>`;
+        });
+
+        window.setVideoSpeed = function(speed) {
+            heroVideo.playbackRate = speed;
+            document.getElementById('vidSpeedBtn').textContent = `${speed}x`;
+        };
+
+        vidFullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) videoContainer.requestFullscreen();
+            else document.exitFullscreen();
+        });
+
+        vidPipBtn.addEventListener('click', async () => {
+            if (document.pictureInPictureElement) await document.exitPictureInPicture();
+            else if (document.pictureInPictureEnabled) await heroVideo.requestPictureInPicture();
+        });
+
+        heroVideoSelector.addEventListener('change', (e) => {
+            const movie = MOVIES_DATA[e.target.value];
+            if (movie) {
+                heroVideoSource.src = movie.videoUrl;
+                heroVideo.load();
+                document.getElementById('heroVideoTitle').textContent = movie.title;
+                heroVideo.play();
+            }
+        });
+
+        // Sticky MP3 Audio Player Controls
+        function loadAudioTrack(index, autoPlay = true) {
+            currentAudioIndex = index;
+            const track = MOVIES_DATA[index];
+            if (!track) return;
+
+            audioElement.src = track.audioUrl;
+            audioTrackTitle.textContent = track.audioTitle;
+            audioTrackArtist.textContent = track.audioArtist;
+            audioPoster.src = track.poster;
+
+            if (autoPlay) {
+                if (!heroVideo.paused) heroVideo.pause();
+                audioElement.play();
+                updateAudioPlayIcon(true);
+            }
+        }
+
+        playPauseAudioBtn.addEventListener('click', () => {
+            if (audioElement.paused) {
+                if (!heroVideo.paused) heroVideo.pause();
+                audioElement.play();
+                updateAudioPlayIcon(true);
+            } else {
+                audioElement.pause();
+                updateAudioPlayIcon(false);
+            }
+        });
+
+        function updateAudioPlayIcon(isPlaying) {
+            playPauseAudioBtn.innerHTML = isPlaying ? `<i class="fa-solid fa-pause"></i>` : `<i class="fa-solid fa-play ml-0.5"></i>`;
+            if (isPlaying) audioWave.classList.remove('hidden');
+            else audioWave.classList.add('hidden');
+        }
+
+        audioElement.addEventListener('timeupdate', () => {
+            if (!isNaN(audioElement.duration)) {
+                audioSeekBar.value = (audioElement.currentTime / audioElement.duration) * 100;
+                audioCurrentTime.textContent = formatTime(audioElement.currentTime);
+                audioDuration.textContent = formatTime(audioElement.duration);
+            }
+        });
+
+        audioSeekBar.addEventListener('input', () => {
+            if (!isNaN(audioElement.duration)) {
+                audioElement.currentTime = (audioSeekBar.value / 100) * audioElement.duration;
+            }
+        });
+
+        audioVolumeBar.addEventListener('input', () => {
+            audioElement.volume = audioVolumeBar.value;
+        });
+
+        document.getElementById('nextTrackBtn').addEventListener('click', () => {
+            currentAudioIndex = (currentAudioIndex + 1) % MOVIES_DATA.length;
+            loadAudioTrack(currentAudioIndex, true);
+        });
+
+        document.getElementById('prevTrackBtn').addEventListener('click', () => {
+            currentAudioIndex = (currentAudioIndex - 1 + MOVIES_DATA.length) % MOVIES_DATA.length;
+            loadAudioTrack(currentAudioIndex, true);
+        });
+
+        // Helper Time Formatter
+        function formatTime(seconds) {
+            const min = Math.floor(seconds / 60);
+            const sec = Math.floor(seconds % 60);
+            return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        }
+
+        // Render Functions
+        function renderGenrePills() {
+            const container = document.getElementById('genreContainer');
+            container.innerHTML = ALL_GENRES.map(genre => `
+                <button onclick="selectGenre('${genre}')" 
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
+                        currentGenre === genre 
+                            ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/30' 
+                            : 'bg-dark-800 text-gray-400 hover:bg-dark-700 hover:text-gray-200 border border-gray-800'
+                    }">
+                    ${genre}
+                </button>
+            `).join('');
+        }
+
+        window.selectGenre = function(genre) {
+            currentGenre = genre;
+            renderGenrePills();
+            renderMovies();
+        };
+
+        function getFilteredMovies() {
+            return MOVIES_DATA.filter(movie => {
+                const matchesGenre = currentGenre === "All" || movie.genre.includes(currentGenre);
+                const query = searchQuery.toLowerCase().trim();
+                const matchesSearch = movie.title.toLowerCase().includes(query) || movie.overview.toLowerCase().includes(query);
+                return matchesGenre && matchesSearch;
+            }).sort((a, b) => {
+                if (sortBy === 'rating-desc') return b.rating - a.rating;
+                if (sortBy === 'year-desc') return b.year - a.year;
+                if (sortBy === 'title-asc') return a.title.localeCompare(b.title);
+                return 0;
+            });
+        }
+
+        function renderMovies() {
+            const grid = document.getElementById('movieGrid');
+            const movies = getFilteredMovies();
+            document.getElementById('resultCount').textContent = `${movies.length} Movie${movies.length !== 1 ? 's' : ''}`;
+
+            if (movies.length === 0) {
+                grid.classList.add('hidden');
+                document.getElementById('emptyState').classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+
+            grid.innerHTML = movies.map((movie, idx) => {
+                const isWatchlisted = watchlist.includes(movie.id);
+                return `
+                <div class="glass-card rounded-2xl overflow-hidden shadow-lg transition-all duration-300 hover:-translate-y-2 group flex flex-col justify-between relative cursor-pointer" onclick="openMovieModal(${movie.id})">
+                    <button onclick="event.stopPropagation(); toggleWatchlist(${movie.id});" 
+                        class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full ${isWatchlisted ? 'bg-brand-600 text-white' : 'bg-black/60 text-gray-300 hover:text-white'} backdrop-blur-md flex items-center justify-center transition-all border border-white/10">
+                        <i class="fa-${isWatchlisted ? 'solid' : 'regular'} fa-bookmark text-xs"></i>
+                    </button>
+
+                    <div>
+                        <div class="relative aspect-[2/3] overflow-hidden bg-dark-900">
+                            <img src="${movie.poster}" alt="${movie.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-transparent to-transparent opacity-80"></div>
+                            <div class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md border border-white/10 px-2 py-1 rounded-lg flex items-center gap-1.5 text-xs font-bold text-amber-400">
+                                <i class="fa-solid fa-star"></i> ${movie.rating}
+                            </div>
+                            <button onclick="event.stopPropagation(); loadAudioTrack(${idx}, true);" class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-brand-600 hover:bg-brand-500 text-white flex items-center justify-center text-xs shadow-lg opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i class="fa-solid fa-music"></i>
+                            </button>
+                        </div>
+
+                        <div class="p-4 space-y-2">
+                            <h3 class="font-bold text-white text-sm line-clamp-1 group-hover:text-brand-400 transition-colors">${movie.title}</h3>
+                            <div class="flex items-center justify-between text-[11px] text-gray-400">
+                                <span>${movie.year}</span>
+                                <span>${movie.runtime}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function toggleWatchlist(id) {
+            if (watchlist.includes(id)) watchlist = watchlist.filter(itemId => itemId !== id);
+            else watchlist.push(id);
+            localStorage.setItem('cinepulse_watchlist', JSON.stringify(watchlist));
+            updateWatchlistBadge();
+            renderMovies();
+        }
+
+        function updateWatchlistBadge() {
+            const badge = document.getElementById('watchlistBadge');
+            if (watchlist.length > 0) {
+                badge.textContent = watchlist.length;
+                badge.classList.remove('hidden');
+            } else badge.classList.add('hidden');
+        }
+
+        // Modal Functions
+        function openMovieModal(id) {
+            const movie = MOVIES_DATA.find(m => m.id === id);
+            if (!movie) return;
+
+            const modalVideo = document.getElementById('modalVideo');
+            const modalVideoSource = document.getElementById('modalVideoSource');
+            modalVideoSource.src = movie.videoUrl;
+            modalVideo.load();
+
+            document.getElementById('modalTitle').textContent = movie.title;
+            document.getElementById('modalRating').querySelector('span').textContent = movie.rating;
+            document.getElementById('modalYear').textContent = movie.year;
+            document.getElementById('modalRuntime').textContent = movie.runtime;
+            document.getElementById('modalGenres').textContent = movie.genre.join(', ');
+            document.getElementById('modalOverview').textContent = movie.overview;
+
+            document.getElementById('modalCast').innerHTML = movie.cast.map(c => `
+                <div class="bg-dark-800 p-2.5 rounded-xl border border-gray-700 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-brand-600/20 text-brand-400 font-bold flex items-center justify-center text-xs shrink-0">${c.name.charAt(0)}</div>
+                    <div class="overflow-hidden">
+                        <p class="text-xs font-bold text-white truncate">${c.name}</p>
+                        <p class="text-[10px] text-gray-400 truncate">${c.role}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('modalPlaySoundtrackBtn').onclick = () => {
+                const idx = MOVIES_DATA.findIndex(m => m.id === id);
+                loadAudioTrack(idx, true);
+            };
+
+            const modal = document.getElementById('movieModal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.replace('scale-95', 'scale-100');
+        }
+
+        document.getElementById('closeModalBtn').onclick = () => {
+            const modalVideo = document.getElementById('modalVideo');
+            modalVideo.pause();
+            const modal = document.getElementById('movieModal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.replace('scale-100', 'scale-95');
+        };
+
+        // Custom Media URL Modal
+        const customUrlModal = document.getElementById('customUrlModal');
+        document.getElementById('customUrlBtn').onclick = () => {
+            customUrlModal.classList.remove('opacity-0', 'pointer-events-none');
+            customUrlModal.querySelector('div').classList.replace('scale-95', 'scale-100');
+        };
+        document.getElementById('cancelCustomUrlBtn').onclick = () => {
+            customUrlModal.classList.add('opacity-0', 'pointer-events-none');
+            customUrlModal.querySelector('div').classList.replace('scale-100', 'scale-95');
+        };
+        document.getElementById('loadCustomUrlBtn').onclick = () => {
+            const url = document.getElementById('customMediaUrl').value.trim();
+            const type = document.getElementById('customMediaType').value;
+            if (!url) return;
+
+            if (type === 'video') {
+                heroVideoSource.src = url;
+                heroVideo.load();
+                document.getElementById('heroVideoTitle').textContent = "Custom User Video Stream";
+                heroVideo.play();
+            } else {
+                audioElement.src = url;
+                audioTrackTitle.textContent = "Custom Audio Track";
+                audioTrackArtist.textContent = "External Stream Source";
+                audioElement.play();
+                updateAudioPlayIcon(true);
+            }
+            document.getElementById('cancelCustomUrlBtn').click();
+        };
+
+        // Python Modal Listeners
+        const pythonModal = document.getElementById('pythonModal');
+        document.getElementById('pythonBackendBtn').onclick = () => {
+            pythonModal.classList.remove('opacity-0', 'pointer-events-none');
+            pythonModal.querySelector('div').classList.replace('scale-95', 'scale-100');
+        };
+        document.getElementById('closePythonModalBtn').onclick = () => {
+            pythonModal.classList.add('opacity-0', 'pointer-events-none');
+            pythonModal.querySelector('div').classList.replace('scale-100', 'scale-95');
+        };
+
+        // Search & Filter Listeners
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', searchQuery === '');
+            renderMovies();
+        });
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderMovies();
+        });
+
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+            sortBy = e.target.value;
+            renderMovies();
+        });
+
+        window.resetFilters = function() {
+            currentGenre = "All";
+            searchQuery = "";
+            sortBy = "rating-desc";
+            searchInput.value = "";
+            renderGenrePills();
+            renderMovies();
+        };
+    </script>
+</body>
+</html>

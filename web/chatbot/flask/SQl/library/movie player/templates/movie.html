@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/styles/index.css">
+    <link rel="stylesheet" href="/static/styles/movie.css">
+    <title>{{ movie.title if movie else 'Movie Not Found' }} - Nefilx</title>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav id="navigation">
+        <h1 id="logo">NEFILX</h1>
+
+        <div id="nav_buttons">
+            <button class="nav_btn" onclick="window.location.href='/'">Discover</button>
+            <button class="nav_btn" onclick="window.location.href='/movies/watchlist'">Watch Later</button>
+        </div>
+
+        <form action="/movies/search" method="GET" id="search_form">
+            <input type="text" name="title" placeholder="Search a movie...">
+            <button type="submit">Search</button>
+        </form>
+    </nav>
+
+    <!-- Main Movie Details Container -->
+    <main id="movie_details">
+        <a href="/" id="back_button">← Back to home</a>
+
+        {% if error %}
+            <div style="text-align: center; margin-top: 4rem;">
+                <h2>{{ error.error }}</h2>
+                <p>The movie you are looking for does not exist or has been removed.</p>
+            </div>
+        {% else %}
+        <div id="movie_detail_card">
+            <img src="{{ movie.image_path }}" alt="{{ movie.title }} Poster" id="movie_poster" />
+            
+            <div id="movie_info">
+                <span class="badge">Movie Details</span>
+                
+                <h1>{{ movie.title }}</h1>
+                
+                <ul id="stats">
+                    <li>⭐ {{ movie.rating }}/10</li>
+                    <li>{{ movie.year }}</li>
+                    <li>{{ movie.duration }}</li>
+                </ul>
+
+                <p id="genre_card">{{ movie.genre }}</p>
+                <p id="movie_description">{{ movie.description }}</p>
+
+                <div id="movie_buttons">
+                    <!-- Form matches your Flask route: /movies/<int:id>/add_to_watchlist -->
+                    <form action="/movies/{{ movie.id }}/add_to_watchlist" method="POST">
+                        <button type="submit" id="orange_btn">+ Add to Watch Later</button>
+                    </form>
+                </div>
+
+                <!-- 2x2 Grid for Metadata -->
+                <div id="movie_metadata">
+                    <div id="director" class="metadata_item">
+                        <p class="meta_label">DIRECTOR</p>
+                        <p class="meta_value">{{ movie.director }}</p>
+                    </div>
+
+                    <div id="release_year" class="metadata_item">
+                        <p class="meta_label">RELEASE YEAR</p>
+                        <p class="meta_value">{{ movie.year }}</p>
+                    </div>
+
+                    <div id="starring" class="metadata_item">
+                        <p class="meta_label">STARRING</p>
+                        <p class="meta_value">{{ movie.starring }}</p>
+                    </div>
+
+                    <div id="runtime" class="metadata_item">
+                        <p class="meta_label">RUNTIME</p>
+                        <p class="meta_value">{{ movie.duration }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+     <div id="movie_grid">
+        {% for movie in highest_rated_movies %}
+        <a href="/movies/{{ movie.id }}" class="movie_card_link">
+            <div class="movie_card">
+                <img src="{{ movie.image_path }}" alt="{{ movie.title }} Poster" />
+                <div class="movie_title_rating">
+                    <h2 class="movie_title">{{ movie.title }}</h2>
+                    <p class="movie_rating">{{ movie.rating }}/10</p>
+                </div>
+                <ul class="movie_stats">
+                    <li>{{ movie.year }} •</li>
+                    <li>{{ movie.genre }} •</li>
+                    <li>{{ movie.duration }}</li>
+                </ul>
+            </div>
+        </a>
+        {% else %}
+        <p style="grid-column: 1 / -1; text-align: center; color: #888; padding: 2rem;">No movies found in the database yet.</p>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

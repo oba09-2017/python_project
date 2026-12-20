@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Add a Book</title>
+  <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #ff5679;
+            margin: 20px;
+        }
+        h1 {
+            color: #ff0000;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            color: #50372c;
+          }
+        input, select {
+            width: 300px;
+            padding: 5px;
+            color: #987f65;
+            margin-top: 5px;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #d8db34;
+            color: rgb(144, 16, 16);
+            border: none;
+            cursor: pointer;
+          }
+    
+    </style>  
+
+</head>
+<body>
+  <h1>Add a New Book 📚</h1>
+  <p>Enter the details of the book you want to add.</p>
+
+  <form method="POST" action="/books">
+    <label for="title">Book Title:</label>
+    <input type="text" id="title" name="title" required>
+    <br><br>
+
+    <label for="year">Publication Year:</label>
+    <input type="number" id="year" name="year">
+    <br><br>
+
+    <label for="author_id">Author:</label>
+    <select id="author_id" name="author_id" required>
+      <option value="">Select an author</option>
+       {% for author in authors %} 
+      <option value="{{ author.id }}">{{ author.name }}</option>
+      {% endfor %}
+    </select>
+    <br /><br />
+
+    <button type="submit">Add Book</button>
+  </form>
+
+  <br>
+  <a href="/books">Back to Books</a>
+  <br><br>
+  <a href="/authors">All Authors</a>
+  <br><br>
+  <a href="/">Back to Home</a>
+  <br><br>
+  <a href="/authors/add">Add Authors</a>
+</body>
+</html>

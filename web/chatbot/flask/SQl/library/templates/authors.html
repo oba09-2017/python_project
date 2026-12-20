@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Authors</title>
+  <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #ff5679;
+            margin: 20px;
+        }
+        h1 {
+            color: #ff0000;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            color: #50372c;
+          }
+        input, select {
+            width: 300px;
+            padding: 5px;
+            color: #987f65;
+            margin-top: 5px;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #d8db34;
+            color: rgb(144, 16, 16);
+            border: none;
+            cursor: pointer;
+          }
+    
+    </style>  
+</head>
+<body>
+  <h1>Our Authors</h1>
+  <p>Here are some authors in our library.</p>
+{% if authors %}
+        {% for author in authors %}
+            <a href="/authors/{{author.id}}/books">
+                <h2>{{author.name}}</h2>
+            </a>
+            <p>Age: {% if author.age %} {{author.age}} {% else %} N/A {% endif %}</p>
+
+            <h3> Books:</h3>
+            {% if author.books %}
+                <ul>
+                    {% for book in author.books %}
+                        <li>{{book.title}} ({{book.year}})</li>
+                        {% endfor %}
+                </ul>
+            {% else %}
+                <p>No books available for this author.</p>  
+            {% endif %}
+            <button>
+                <a href="{{ url_for('edit_author', author_id=author.id) }}">Edit Author</a>
+            </button>
+            <form action="/authors/delete/{{ author.id }}" method="POST" onclick="return confirm('Are you sure you want to delete this author?, and make sure you delete their books first.')">
+              <button>Delete Author</button>
+                </form>
+            {% endfor %}
+
+      </ul>
+
+    {% else %}
+      <p>No authors have been added yet.</p>
+    {% endif %}
+
+  <a href="/">Back to Home</a>
+  <br><br>
+  <a href="/authors/add">Add a author</a>
+  <br><br>
+  <a href="/books">Back to Books</a>
+  <br><br>
+    <a href="/books/add">add to Books</a>
+</body>
+</html>

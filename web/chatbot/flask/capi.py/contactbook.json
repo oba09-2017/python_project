@@ -1,0 +1,20 @@
+[
+    {
+        "id": 1,
+        "name": "Kylian Mpappe",
+        "gender": "male",
+        "phone": "+12345678"
+    },
+    {
+        "id": 2,
+        "name": "Dad",
+        "gender": "Male",
+        "phone": "+234567890"
+    },
+    {
+        "id": 4,
+        "name": "Oba",
+        "gender": "Male",
+        "phone": "+3456789012"
+    }
+]

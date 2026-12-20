@@ -1,0 +1,24 @@
+[
+    {
+        "date": "2026-05-09",
+        "notes": "yes",
+        "exercises": [
+            {
+                "name": "walk",
+                "sets": 4,
+                "reps": 6
+            }
+        ]
+    },
+    {
+        "date": "2026-05-09",
+        "notes": "2026-05-09",
+        "exercises": [
+            {
+                "name": "swim",
+                "sets": 12,
+                "reps": 4
+            }
+        ]
+    }
+]

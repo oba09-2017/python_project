@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/styles/index.css">
+    <title>Nefilx - Discover</title>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+        <h1 id="logo">Nefilx</h1>
+        
+        <div class="sidebar-section-title">Menu</div>
+        <div class="nav_buttons">
+            <button class="nav_btn active" onclick="window.location.href='/'">
+                <span>◎ Discover</span>
+            </button>
+            <button class="nav_btn" onclick="window.location.href='/movies/watchlist'">
+                <span>▢ Watch Later</span>
+            </button>
+            <button class="nav_btn" onclick="window.location.href='/movies/add'">
+                <span>☰ Add Movie</span>
+            </button>
+        </div>
+
+        <div class="sidebar-footer">
+            <strong>Upgrade now</strong>
+            Enjoy exclusive features and more.
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main id="main_content">
+        
+        <!-- TOP NAVIGATION -->
+        <nav id="navigation">
+            <div>
+                <div id="nav_title">YOUR BASIC HEAD</div>
+                <h2 id="nav_heading">Discover what's next.</h2>
+            </div>
+            <form action="/movies/search" method="GET" id="search_form">
+                <input type="text" name="title" placeholder="Search anything...">
+                <button type="submit">Search</button>
+            </form>
+        </nav>
+
+        <!-- FEATURED MOVIE SECTION -->
+        <section id="featured_movie">
+            <div id="featured_movie_card">
+                <p id="featured_movie_tag">Featured Movie</p>
+                <h1>Inception</h1>
+                <div id="featured_movie_description">
+                    <p>Inception is a 2010 science fiction action film written and directed by Christopher Nolan, who also produced the film with Emma Thomas, his wife. The film stars Leonardo DiCaprio as a professional thief who steals information by infiltrating the subconscious of his targets.</p>
+                    <ul id="featured_movie_stats">
+                        <li>★ 8.7/10</li>
+                        <li>• 2010</li>
+                        <li>• SCI-FI</li>
+                        <li>• 2h 14m</li>
+                    </ul>
+                </div>
+                <div id="featured_movie_buttons">
+                    <button id="orange_btn">View details</button>
+                    <form action="/movies/5/add_to_watchlist" method="POST">
+                        <button type="submit" id="view-details-btn" style="background: transparent; color: white; border: 1px solid #4b5563; backdrop-filter: blur(10px);">+ Watch Later</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPLORE MOVIES SECTION (Filters) -->
+        <section id="explore_movies">
+            <h1>Explore movies <span style="font-size: 0.8rem; background: #2a2d3e; padding: 2px 8px; border-radius: 10px; vertical-align: middle; margin-left: 10px;">{{movies|length}}</span></h1>
+            <a href="/movies/watchlist" id="watchlist_link">My Watchlist →</a>
+            <a href="/movies/filter" id="filter movies">Filter Movies</a>
+        </section>
+        
+        <!-- Genre Filters -->
+        <ul id="genre_filter">
+            <li onclick="filterMovies('')">All movies</li>
+            <li onclick="filterMovies('SCI-FI')">SCI-FI</li>
+            <li onclick="filterMovies('DRAMA')">DRAMA</li>
+            <li onclick="filterMovies('ACTION')">ACTION</li>
+            <li onclick="filterMovies('THRILLER')">THRILLER</li>
+            <li onclick="filterMovies('ROMANCE')">ROMANCE</li>
+            <li onclick="filterMovies('ADVENTURE')">ADVENTURE</li>
+            <li onclick="filterMovies('DOCUMENTARY')">DOCUMENTARY</li>
+            <li onclick="filterMovies('SPORT')">SPORT</li>
+            <li onclick="filterMovies('BIOGRAPHY')">BIOGRAPHY</li>
+            <li onclick="filterMovies('FOOTBALL')">FOOTBALL</li>
+            <li onclick="filterMovies('COMEDY')">COMEDY</li>
+        </ul>
+
+        <!-- DYNAMIC MOVIE GRID (Unchanged) -->
+        <div id="movie_grid">
+            {% for movie in movies %}
+            <a href="/movies/{{ movie.id }}" class="movie_card_link" style="text-decoration: none;">
+                <div class="movie_card">
+                    <img src="{{ movie.image_path }}" alt="{{ movie.title }} Poster" />
+                    <div class="movie_title_rating">
+                        <h2 class="movie_title">{{ movie.title }}</h2>
+                        <p class="movie_rating">★ {{ movie.rating }}/10</p>
+                    </div>
+                    <ul class="movie_stats">
+                        <li>{{ movie.year }} •</li>
+                        <li>{{ movie.genre }} •</li>
+                        <li>{{ movie.duration }}</li>
+                    </ul>
+                    {% if movie.watch_later == 1%}
+                        <p style="color: #f97316; font-weight: bold; text-align: center; margin-top: 10px;"> Already in Watchlist</p>
+                    {% else %}
+                    <form action="/movies/{{ movie.id }}/add_to_watchlist" method="POST">
+                        <input type="hidden" name="movie_id" value="{{ movie.id }}">
+                        <button class="add_to_watchlist_btn" type="submit">+ Watch Later</button>
+                    </form>
+
+                    <form action="/movies/{{ movie.id }}/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this movie?');">
+                        <button class="delete_movies_btn" type="submit">Delete Movie</button>
+                    </form>
+                    
+                    <form action="/movies/{{ movie.id }}/edit" method="POST">
+                        <button class="edit_movies_btn" type="submit">Edit Movie</button>
+                    </form>
+
+
+                    {% endif %}
+                </div>
+            </a>
+            {% else %}
+            <p style="grid-column: 1 / -1; text-align: center; color: #888; padding: 2rem;">No movies found in the database yet.</p>
+            {% endfor %}
+        </div>
+
+    </main>
+</body>
+
+<script>
+    function filterMovies(genre) {
+        const  movieGrid = document.getElementById('movie_grid');
+        const  movieCards = movieGrid.getElementsByClassName('movie_card');
+
+        for (let i = 0; i < movieCards.length; i++) {
+            const movieCard = movieCards[i];
+            const movieGenre = movieCard.querySelector('.movie_stats li:nth-child(2)').textContent.toLowerCase();
+
+            if (genre === '' || movieGenre.includes(genre.toLowerCase())) {
+                movieCard.style.display = 'block';
+            } else {
+                movieCard.style.display = 'none'
+            }
+
+        }
+        
+    }
+</script>
+
+</html>
